@@ -9,11 +9,13 @@
     "typescriptreact",
     "json",
     "jsonc",
-    "markdown"
+    "markdown",
+    "yaml"
   ],
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.formatOnSave": true,
-  "[javascript][javascriptreact][typescript][typescriptreact][json][jsonc][markdown]": {
+  "[javascript][javascriptreact][typescript][typescriptreact][json][jsonc][markdown][yaml]": {
     "editor.formatOnSave": false
-  }
+  },
+  "js/ts.tsdk.path": "node_modules/@typescript/native"
 }

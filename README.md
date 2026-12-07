@@ -5,7 +5,7 @@ Template for a single-page app using TypeScript and React.
 - **Framework:** React 19, built and served in development by [Vite](https://vite.dev) 8
 - **Testing:** [Vitest](https://vitest.dev) + [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) in jsdom
 - **Validation:** [zod](https://zod.dev)
-- **Tooling:** Node.js 24, pnpm, TypeScript 7 (native compiler), ESLint (typescript-eslint strict type-checked rules, react-hooks, @eslint/json, @eslint/markdown), Prettier (with import and `package.json` sorting)
+- **Tooling:** Node.js 24, pnpm, TypeScript 7 (native compiler), ESLint via [`@teneff/eslint-config`](https://github.com/Teneff/eslint-config) (typescript-eslint strict type-checked rules, React, Vitest, JSON, Markdown and YAML), Prettier (with import and `package.json` sorting)
 - **Ops:** multi-stage Docker image serving the build with nginx, GitHub Actions CI, Dependabot
 
 ## Getting started
@@ -52,7 +52,7 @@ docker/nginx.conf    nginx config for the Docker image
 - [`tsconfig.app.json`](tsconfig.app.json) — the app in `src/` (browser and DOM types, `vite/client`)
 - [`tsconfig.node.json`](tsconfig.node.json) — the tooling config files (`vite.config.ts`, `vitest.config.ts`); add new root-level `*.config.ts` files to its `include`
 
-Both use `erasableSyntaxOnly` (no `enum`, `namespace` or constructor parameter properties) and `verbatimModuleSyntax`: import local files with their extension (`import App from "./App.tsx"`) and use `import type` for type-only imports.
+Both use `erasableSyntaxOnly` (no `enum`, `namespace` or constructor parameter properties) and `verbatimModuleSyntax`: import local files with their extension (`import App from './App.tsx'`) and use `import type` for type-only imports.
 
 ### Two TypeScript versions
 
@@ -66,15 +66,17 @@ Tests use Vitest with React Testing Library in jsdom. [`vitest.config.ts`](vites
 
 ## Code style
 
-[Prettier](.prettierrc) formats code with its default style and LF line endings, and sorts imports (built-ins, packages, then relative imports) and `package.json` keys. Side-effect imports such as `import "./App.css"` are never reordered, because CSS order matters.
+[`eslint.config.js`](eslint.config.js) uses the `react` config from [`@teneff/eslint-config`](https://github.com/Teneff/eslint-config), shared with the other Teneff templates. Add project-specific rules as config objects after it. [`.prettierrc`](.prettierrc) is a copy of the package's `prettierrc.json`.
 
-Prettier runs inside ESLint through [`eslint-plugin-prettier`](https://github.com/prettier/eslint-plugin-prettier): formatting differences are reported by `pnpm lint` and fixed by `pnpm lint:fix`. ESLint covers TS, JS, JSON and Markdown; CSS, YAML and HTML files are formatted by the Prettier editor extension on save.
+[Prettier](.prettierrc) formats code with single quotes, no semicolons, trailing commas, 100-character lines and LF line endings, and sorts imports (built-ins, packages, then relative imports) and `package.json` keys. Side-effect imports such as `import './App.css'` are never reordered, because CSS order matters.
+
+Prettier runs inside ESLint through [`eslint-plugin-prettier`](https://github.com/prettier/eslint-plugin-prettier): formatting differences are reported by `pnpm lint` and fixed by `pnpm lint:fix`. ESLint covers TS, JS, JSON, Markdown and YAML; CSS and HTML files are formatted by the Prettier editor extension on save.
 
 The [VS Code settings](.vscode/settings.json) are committed: ESLint fixes, including formatting, are applied on save, and Prettier formats the other files. The recommended extensions are listed in [`.vscode/extensions.json`](.vscode/extensions.json).
 
 ## Dependencies
 
-- **pnpm 11** is pinned by `packageManager`. It rejects packages published less than a day ago, so a fresh release may fail to install for a few hours.
+- **pnpm 11** is pinned by `packageManager`. It rejects packages published less than a day ago, so a fresh release may fail to install for a few hours. Our own `@teneff/*` packages are exempt ([`pnpm-workspace.yaml`](pnpm-workspace.yaml)).
 - **`@types/node`** follows the Node version in [`.nvmrc`](.nvmrc) (24), so `pnpm outdated` always lists it.
 - **`@vitejs/devtools*`** stay within the range the installed Vite version supports as a peer. Check `pnpm peers check` before upgrading them.
 

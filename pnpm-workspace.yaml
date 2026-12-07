@@ -2,4 +2,8 @@
 # allow the 7.0 release installed for `pnpm typecheck` until then.
 peerDependencyRules:
   allowedVersions:
-    "@typescript/native": "7"
+    '@typescript/native': '7'
+
+# Our own packages are trusted, so they skip the minimum release age.
+minimumReleaseAgeExclude:
+  - '@teneff/*'

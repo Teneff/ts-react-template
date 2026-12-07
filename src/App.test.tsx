@@ -1,17 +1,17 @@
-import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
 
-import App from "./App.tsx";
+import App from './App.tsx'
 
-describe("App", () => {
-  it("increments the counter on click", async () => {
-    const user = userEvent.setup();
-    render(<App />);
+describe('App', () => {
+  it('increments the counter on click', async () => {
+    const user = userEvent.setup()
+    render(<App />)
 
-    const button = screen.getByRole("button", { name: /count is 0/i });
-    await user.click(button);
+    const button = screen.getByRole('button', { name: /count is 0/i })
+    await user.click(button)
 
-    expect(button).toHaveTextContent("Count is 1");
-  });
-});
+    expect(button).toHaveTextContent('Count is 1')
+  })
+})
