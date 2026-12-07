@@ -18,18 +18,17 @@ pnpm start
 
 ## Scripts
 
-| Script              | Description                                                     |
-| ------------------- | --------------------------------------------------------------- |
-| `pnpm start`        | Start the Vite dev server with hot module replacement           |
-| `pnpm build`        | Type-check, then build the app into `dist/`                     |
-| `pnpm preview`      | Serve the `dist/` build locally                                 |
-| `pnpm typecheck`    | Type-check sources, tests and config files                      |
-| `pnpm lint`         | Lint TS, JSON and Markdown with ESLint (`lint:fix` to auto-fix) |
-| `pnpm format`       | Format with Prettier (`format:check` to verify)                 |
-| `pnpm test`         | Run tests once (`test:watch`, `test:coverage`)                  |
-| `pnpm check`        | typecheck + lint + format check + tests                         |
-| `pnpm docker:build` | Build the Docker image                                          |
-| `pnpm docker:run`   | Run the Docker image on port 8080                               |
+| Script              | Description                                                            |
+| ------------------- | ---------------------------------------------------------------------- |
+| `pnpm start`        | Start the Vite dev server with hot module replacement                  |
+| `pnpm build`        | Type-check, then build the app into `dist/`                            |
+| `pnpm preview`      | Serve the `dist/` build locally                                        |
+| `pnpm typecheck`    | Type-check sources, tests and config files                             |
+| `pnpm lint`         | Lint and check formatting of TS, JSON and Markdown (`lint:fix` to fix) |
+| `pnpm test`         | Run tests once (`test:watch`, `test:coverage`)                         |
+| `pnpm check`        | typecheck + lint + tests                                               |
+| `pnpm docker:build` | Build the Docker image                                                 |
+| `pnpm docker:run`   | Run the Docker image on port 8080                                      |
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the same steps as `pnpm check`, with coverage, then `pnpm build`, and builds the Docker image.
 
@@ -67,9 +66,11 @@ Tests use Vitest with React Testing Library in jsdom. [`vitest.config.ts`](vites
 
 ## Code style
 
-[Prettier](.prettierrc) formats everything with its default style and LF line endings, and sorts imports (built-ins, packages, then relative imports) and `package.json` keys. Side-effect imports such as `import "./App.css"` are never reordered, because CSS order matters.
+[Prettier](.prettierrc) formats code with its default style and LF line endings, and sorts imports (built-ins, packages, then relative imports) and `package.json` keys. Side-effect imports such as `import "./App.css"` are never reordered, because CSS order matters.
 
-The [VS Code settings](.vscode/settings.json) are committed: files are formatted and ESLint fixes are applied on save, and the recommended extensions are listed in [`.vscode/extensions.json`](.vscode/extensions.json).
+Prettier runs inside ESLint through [`eslint-plugin-prettier`](https://github.com/prettier/eslint-plugin-prettier): formatting differences are reported by `pnpm lint` and fixed by `pnpm lint:fix`. ESLint covers TS, JS, JSON and Markdown; CSS, YAML and HTML files are formatted by the Prettier editor extension on save.
+
+The [VS Code settings](.vscode/settings.json) are committed: ESLint fixes, including formatting, are applied on save, and Prettier formats the other files. The recommended extensions are listed in [`.vscode/extensions.json`](.vscode/extensions.json).
 
 ## Dependencies
 

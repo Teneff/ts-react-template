@@ -82,10 +82,10 @@ docker/nginx.conf   nginx config for the Docker image
 
 ### 6. Formatting and imports
 
-- Prettier with default style (double quotes, semicolons, trailing commas) and LF line endings. Prettier runs separately from ESLint; `eslint-config-prettier` turns off conflicting lint rules.
+- Prettier with default style (double quotes, semicolons, trailing commas) and LF line endings. Prettier runs inside ESLint through `eslint-plugin-prettier`, so formatting differences are lint errors and `pnpm lint:fix` fixes them. There are no separate format scripts. ESLint only covers TS, JS, JSON and Markdown; CSS, YAML and HTML are formatted only by the Prettier editor extension on save.
 - Imports are sorted by `@ianvs/prettier-plugin-sort-imports`: built-ins, then packages, a blank line, then relative imports. Side-effect imports such as `import "./App.css"` are never moved, because CSS order matters; place them yourself.
 - `prettier-plugin-packagejson` keeps `package.json` keys in a standard order. Don't fight it.
-- VS Code settings in `.vscode/` are shared in the repo on purpose (format and ESLint fixes on save, recommended extensions). Don't git-ignore them.
+- VS Code settings in `.vscode/` are shared in the repo on purpose (ESLint fixes on save, including formatting; Prettier formats the files ESLint doesn't lint; recommended extensions). Don't git-ignore them.
 
 ### 7. Serving: a static build behind nginx
 
@@ -99,8 +99,8 @@ docker/nginx.conf   nginx config for the Docker image
 - pnpm 11 enforces a minimum release age: packages published within the last day are rejected. Don't relax the policy to install a brand-new version; wait, or pin the previous one.
 - `@types/node` follows the Node major in `.nvmrc` (24), not the latest. `pnpm outdated` will always list it.
 - Before upgrading a Vite companion package (`@vitejs/*`), check that the installed Vite version supports it as a peer (`pnpm peers check`). Don't upgrade past what Vite supports.
-- Scripts: `pnpm start` runs the dev server (there is no `dev` script), `pnpm build`, `pnpm preview`, `pnpm test`, `pnpm test:watch`, `pnpm test:coverage`, `pnpm lint`, `pnpm format`.
-- `pnpm check` = typecheck + lint + format check + tests. CI runs the same steps plus coverage and `pnpm build`, and builds the Docker image. It must pass before you finish.
+- Scripts: `pnpm start` runs the dev server (there is no `dev` script), `pnpm build`, `pnpm preview`, `pnpm test`, `pnpm test:watch`, `pnpm test:coverage`, `pnpm lint`, `pnpm lint:fix`.
+- `pnpm check` = typecheck + lint (which includes formatting) + tests. CI runs the same steps plus coverage and `pnpm build`, and builds the Docker image. It must pass before you finish.
 - Markdown and JSON are linted too (`@eslint/markdown`, `@eslint/json`): give every fenced code block a language.
 
 ## Checklists
