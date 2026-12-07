@@ -1,6 +1,7 @@
 import js from "@eslint/js";
 import json from "@eslint/json";
 import markdown from "@eslint/markdown";
+import vitest from "@vitest/eslint-plugin";
 import prettier from "eslint-config-prettier/flat";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
@@ -25,6 +26,10 @@ export default defineConfig(
         tsconfigRootDir: import.meta.dirname,
       },
     },
+  },
+  {
+    files: ["**/*.test.{ts,tsx}"],
+    extends: [vitest.configs.recommended],
   },
   {
     files: ["**/*.js"],

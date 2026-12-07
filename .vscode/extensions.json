@@ -2,6 +2,7 @@
   "recommendations": [
     "dbaeumer.vscode-eslint",
     "esbenp.prettier-vscode",
-    "TypeScriptTeam.native-preview"
+    "TypeScriptTeam.native-preview",
+    "vitest.explorer"
   ]
 }
