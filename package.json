@@ -7,6 +7,8 @@
     "build": "tsc -b && vite build",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run test",
     "dev": "vite",
+    "docker:build": "docker build -t ts-react-template .",
+    "docker:run": "docker run --rm -p 8080:8080 ts-react-template",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",

@@ -1,0 +1,13 @@
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!index.html
+!public/
+!src/
+!tsconfig*.json
+!vite.config.ts
+!docker/nginx.conf
+src/**/*.test.ts
+src/**/*.test.tsx
+src/test/
