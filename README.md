@@ -1,73 +1,106 @@
-# React + TypeScript + Vite
+# ts-react-template
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Template for a single-page app using TypeScript and React.
 
-Currently, two official plugins are available:
+- **Framework:** React 19, built and served in development by [Vite](https://vite.dev) 8
+- **Testing:** [Vitest](https://vitest.dev) + [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) in jsdom
+- **Validation:** [zod](https://zod.dev)
+- **Tooling:** Node.js 24, pnpm, TypeScript 7 (native compiler), ESLint (typescript-eslint strict type-checked rules, react-hooks, @eslint/json, @eslint/markdown), Prettier (with import and `package.json` sorting)
+- **Ops:** multi-stage Docker image serving the build with nginx, GitHub Actions CI, Dependabot
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Getting started
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+```sh
+corepack enable          # uses the pnpm version pinned in package.json
+pnpm install
+pnpm start
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Scripts
 
-```js
-// eslint.config.js
-import reactDom from "eslint-plugin-react-dom";
-import reactX from "eslint-plugin-react-x";
+| Script              | Description                                                     |
+| ------------------- | --------------------------------------------------------------- |
+| `pnpm start`        | Start the Vite dev server with hot module replacement           |
+| `pnpm build`        | Type-check, then build the app into `dist/`                     |
+| `pnpm preview`      | Serve the `dist/` build locally                                 |
+| `pnpm typecheck`    | Type-check sources, tests and config files                      |
+| `pnpm lint`         | Lint TS, JSON and Markdown with ESLint (`lint:fix` to auto-fix) |
+| `pnpm format`       | Format with Prettier (`format:check` to verify)                 |
+| `pnpm test`         | Run tests once (`test:watch`, `test:coverage`)                  |
+| `pnpm check`        | typecheck + lint + format check + tests                         |
+| `pnpm docker:build` | Build the Docker image                                          |
+| `pnpm docker:run`   | Run the Docker image on port 8080                               |
 
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs["recommended-typescript"],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the same steps as `pnpm check`, with coverage, then `pnpm build`, and builds the Docker image.
+
+## Project layout
+
+```text
+src/
+  main.tsx           entry point: mounts <App /> into #root
+  App.tsx            root component
+  *.test.tsx         tests, colocated with sources
+  test/setup.ts      Vitest setup: jest-dom matchers, cleanup after each test
+  assets/            images and SVGs imported from components
+public/              files served as-is at the site root
+docker/nginx.conf    nginx config for the Docker image
+```
+
+### TypeScript projects
+
+[`tsconfig.json`](tsconfig.json) references two projects:
+
+- [`tsconfig.app.json`](tsconfig.app.json) — the app in `src/` (browser and DOM types, `vite/client`)
+- [`tsconfig.node.json`](tsconfig.node.json) — the tooling config files (`vite.config.ts`, `vitest.config.ts`); add new root-level `*.config.ts` files to its `include`
+
+Both use `erasableSyntaxOnly` (no `enum`, `namespace` or constructor parameter properties) and `verbatimModuleSyntax`: import local files with their extension (`import App from "./App.tsx"`) and use `import type` for type-only imports.
+
+### Two TypeScript versions
+
+`pnpm typecheck` and `pnpm build` run `tsc` from **TypeScript 7** (the native compiler), installed under the `@typescript/native` alias. The `typescript` package is **TypeScript 6** (`@typescript/typescript6`), kept only because typescript-eslint imports the classic JavaScript compiler API, which TypeScript 7.0 doesn't ship. This is the side-by-side setup [recommended by the TypeScript team](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/). [`pnpm-workspace.yaml`](pnpm-workspace.yaml) allows typescript-eslint's optional `@typescript/native` peer (which asks for 7.1+) to be 7.0. Once typescript-eslint supports TypeScript 7, the TypeScript 6 package can go.
+
+In VS Code, the recommended **TypeScript (Native Preview)** extension (`TypeScriptTeam.native-preview`) makes the editor use TypeScript 7 as well.
+
+## Testing
+
+Tests use Vitest with React Testing Library in jsdom. [`vitest.config.ts`](vitest.config.ts) extends [`vite.config.ts`](vite.config.ts), so tests run with the same plugins as the app. Import test functions from `vitest` explicitly (globals are off), query elements by role, and drive interactions with `userEvent`. See [`src/App.test.tsx`](src/App.test.tsx) for an example.
+
+## Code style
+
+[Prettier](.prettierrc) formats everything with its default style and LF line endings, and sorts imports (built-ins, packages, then relative imports) and `package.json` keys. Side-effect imports such as `import "./App.css"` are never reordered, because CSS order matters.
+
+The [VS Code settings](.vscode/settings.json) are committed: files are formatted and ESLint fixes are applied on save, and the recommended extensions are listed in [`.vscode/extensions.json`](.vscode/extensions.json).
+
+## Dependencies
+
+- **pnpm 11** is pinned by `packageManager`. It rejects packages published less than a day ago, so a fresh release may fail to install for a few hours.
+- **`@types/node`** follows the Node version in [`.nvmrc`](.nvmrc) (24), so `pnpm outdated` always lists it.
+- **`@vitejs/devtools*`** stay within the range the installed Vite version supports as a peer. Check `pnpm peers check` before upgrading them.
+
+## Docker
+
+The [`Dockerfile`](Dockerfile) is multi-stage: it builds the app with Node 24 and pnpm, then ships only `dist/` on [`nginxinc/nginx-unprivileged`](https://hub.docker.com/r/nginxinc/nginx-unprivileged), running as a non-root user on port 8080 with a `HEALTHCHECK`.
+
+[`docker/nginx.conf`](docker/nginx.conf):
+
+- serves `index.html` for unknown paths, so client-side routing works
+- caches the fingerprinted files under `/assets/` for a year
+- marks everything else `no-cache`, so new deployments are picked up immediately
+
+[`.dockerignore`](.dockerignore) is an allowlist: add any new file or directory the build needs to it.
+
+```sh
+pnpm docker:build
+pnpm docker:run          # http://localhost:8080
+```
+
+## AI assistants
+
+The principles behind this template — the TypeScript setup, lint rules, layout, file naming, testing, formatting, the Docker image and dependency rules — are written up as an AI agent skill in [`.agents/skills/teneff-react-conventions/SKILL.md`](.agents/skills/teneff-react-conventions/SKILL.md). It is also the quickest summary of the conventions for human contributors.
+
+To use the skill in an app built from this template, install it with the [`skills`](https://github.com/vercel-labs/skills) CLI. It links back to this repository as the reference implementation.
+
+```sh
+npx skills add Teneff/ts-react-template --skill teneff-react-conventions
+npx skills update   # pull later changes
 ```
