@@ -6,7 +6,6 @@
   "scripts": {
     "build": "tsc -b && vite build",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run test",
-    "dev": "vite",
     "docker:build": "docker build -t ts-react-template .",
     "docker:run": "docker run --rm -p 8080:8080 ts-react-template",
     "format": "prettier --write .",
@@ -14,6 +13,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "preview": "vite preview",
+    "start": "vite",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
